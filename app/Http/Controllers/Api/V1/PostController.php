@@ -16,7 +16,7 @@ class PostController extends Controller
      */
     public function index()
     {
-        return PostResource::collection(Post::with('author')->paginate());
+        return PostResource::collection(auth()->user()->posts()->paginate());
     }
 
     /**
@@ -26,7 +26,7 @@ class PostController extends Controller
     {
         $data = $request->validated();
 
-        $data['author_id'] = 1;
+        $data['author_id'] = auth()->id();
         $post = Post::create($data);
 
         return response()->json(PostResource::make($post), 201);
@@ -37,6 +37,8 @@ class PostController extends Controller
      */
     public function show(Post $post)
     {
+        abort_if($post->author_id !== auth()->id(), 403, 'Access denied.');
+
         return response()->json(PostResource::make($post));
     }
 
@@ -45,6 +47,8 @@ class PostController extends Controller
      */
     public function update(StorePostRequest $request, Post $post)
     {
+        abort_if($post->author_id !== auth()->id(), 403, 'Access denied.');
+
         $data = $request->validated();
         $post->update($data);
         return response()->json(PostResource::make($post));
@@ -55,6 +59,8 @@ class PostController extends Controller
      */
     public function destroy(Post $post)
     {
+        abort_if($post->author_id !== auth()->id(), 403, 'Access denied.');
+
         $post->delete();
         return response()->noContent();
     }
